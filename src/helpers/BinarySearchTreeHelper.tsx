@@ -2,7 +2,6 @@ import { TreeNode,D3TreeNode } from "../types/BinarySearchTree";
 
 export function toD3Tree(node: TreeNode | null): D3TreeNode | null {
   if (!node) return null;
-
   const obj: D3TreeNode = { 
     name: node.value.toString(),
     children: []
@@ -13,11 +12,10 @@ export function toD3Tree(node: TreeNode | null): D3TreeNode | null {
 
   if (left) obj.children!.push(left);
   if (right) obj.children!.push(right);
-
   if (obj.children!.length === 0) {
     delete obj.children;
   }
-
+  //console.log('obj',obj)
   return obj;
 }
 

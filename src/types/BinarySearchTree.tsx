@@ -4,7 +4,7 @@ export interface D3TreeNode {
 }
 
 export interface BinaryTreeVisualizerProps {
-  data: D3TreeNode | null;
+  data: yieldTreeNode | null;
 }
 
 export type TreeNode = {
@@ -12,3 +12,9 @@ export type TreeNode = {
   left: TreeNode | null;
   right: TreeNode | null;
 };
+
+export type yieldTreeNode = {
+  rootTreeNode: TreeNode | null,
+  currentNode : TreeNode | null,
+  description : string | null
+}

@@ -1,29 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import "./Home.css";
-import { BinarySearchTree } from "./BinarySearchTree";
+
 import { toD3Tree } from "./helpers/BinarySearchTreeHelper"
 import BinaryTreeVisualizer from "./BinaryTreeVisualiser";
-import {D3TreeNode} from "./types/BinarySearchTree"
+import {D3TreeNode,yieldTreeNode} from "./types/BinarySearchTree";
+import { TreeNode } from "./BinarySearchTree";
+
 
 
 
 export default function App() {
-  const svgRef = useRef(null);
-  const [data,setData] = useState<D3TreeNode | null>(null);
-
-  useEffect(() => {
-    const tree = new BinarySearchTree()
-    tree.insert(3)
-    tree.insert(5)
-    tree.insert(2)
-    tree.insert(4)
-    const treeData = tree.getData()
-    const data = toD3Tree(treeData)
-    setData(data)
-
-  }, []);
-
   return (
     <div className="home-container">
 
@@ -42,7 +29,8 @@ export default function App() {
 
         {/* D3 Tree Preview */}
         {/* <svg ref={svgRef} width="300" height="200" className="hero-svg"></svg> */}
-        <BinaryTreeVisualizer data={data}></BinaryTreeVisualizer>
+        <BinaryTreeVisualizer></BinaryTreeVisualizer>
+        
       </section>
 
       {/* Learning Section */}

@@ -1,24 +1,47 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef,useState } from "react";
 import * as d3 from "d3";
-interface D3TreeNode {
-  name: string;
-  children?: D3TreeNode[];
-}
+import { D3TreeNode,BinaryTreeVisualizerProps,TreeNode,yieldTreeNode } from "./types/BinarySearchTree";
+import { toD3Tree } from "./helpers/BinarySearchTreeHelper";
+import Button from '@mui/material/Button';
+import { BinarySearchTree } from "./BinarySearchTree";
 
-interface BinaryTreeVisualizerProps {
-  data: D3TreeNode | null;
-}
 
-type TreeNode = {
-  name: string;
-  children?: TreeNode[];
-};
 
-export default function BinaryTreeVisualizer({ data }:BinaryTreeVisualizerProps) {
+export default function BinaryTreeVisualizer() {
   const svgRef = useRef(null);
+  const genRef = useRef<Generator<yieldTreeNode, void, unknown> | null>(null);
+  const [randomList,setRandomList] = useState<string[]>([])
+  const [data,setData] = useState<yieldTreeNode | null>(null);
+  const d3Data = toD3Tree(data?.rootTreeNode??null)
 
-  useEffect(() => {
-    if (!data) return;
+  function generateRandomList(length=5, min = 0, max = 100){
+    const list = Array.from({ length }, () =>
+      String(Math.floor(Math.random() * (max - min + 1)) + min)
+    );
+    console.log(list)
+    const tree = new BinarySearchTree()
+    genRef.current  = tree.insertMany(list)
+
+    setRandomList(list)
+  }
+
+  function nextStep() {
+    if (!genRef.current) return;
+
+    const result = genRef.current.next();
+    if (!result.done) {
+      //const data = toD3Tree(result.value.rootTreeNode)
+      //setData(result.value); 
+      setData(result.value)
+      
+      //showTree(d3Data)
+    }
+  }
+
+  useEffect(()=>{
+     if (!svgRef.current) return;
+    const d3Data = toD3Tree(data?.rootTreeNode??null) 
+    if (!d3Data) return;
 
     const width = 600;
     const height = 400;
@@ -30,8 +53,8 @@ export default function BinaryTreeVisualizer({ data }:BinaryTreeVisualizerProps)
 
     svg.selectAll("*").remove(); // clear previous render
 
-    const root = d3.hierarchy(data);
-    const treeLayout = d3.tree<TreeNode>().size([width - 100, height - 100]);
+    const root = d3.hierarchy(d3Data);
+    const treeLayout = d3.tree<D3TreeNode>().size([width - 100, height - 100]);
     treeLayout(root);
 
     // Draw links
@@ -55,7 +78,10 @@ export default function BinaryTreeVisualizer({ data }:BinaryTreeVisualizerProps)
       .attr("cx", (d) => d.x! + 50)
       .attr("cy", (d) => d.y! + 50)
       .attr("r", 20)
-      .attr("fill", "lightblue")
+      .attr("fill", (d)=>{
+        console.log('test',d.data?.name,data)
+        return d?.data?.name == String(data?.currentNode?.value) ? "orange":"lightblue"
+      })
       .attr("stroke", "black");
 
     // Labels
@@ -68,7 +94,27 @@ export default function BinaryTreeVisualizer({ data }:BinaryTreeVisualizerProps)
       .attr("y", (d) => d.y! + 55)
       .attr("text-anchor", "middle")
       .text((d) => d.data.name);
-  }, [data]);
+  },[data]);
 
-  return <svg ref={svgRef}></svg>;
+  return (
+    <div style={{ textAlign: "center" }}>
+      <h2>Binary Search Tree Visualizer</h2>
+
+      <Button variant="outlined" onClick={() => generateRandomList()}>
+        Generate Random List
+      </Button>
+
+      <p style={{ marginTop: "10px" }}>
+        {data?.description ?? "Click next to start"}
+      </p>
+
+      <svg ref={svgRef}></svg>
+
+      <div style={{ marginTop: "10px" }}>
+        <Button variant="contained" onClick={nextStep}>
+          Next Step
+        </Button>
+      </div>
+    </div>
+  );
 }
