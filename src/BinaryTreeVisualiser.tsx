@@ -18,11 +18,13 @@ export default function BinaryTreeVisualizer() {
     const list = Array.from({ length }, () =>
       String(Math.floor(Math.random() * (max - min + 1)) + min)
     );
-    console.log(list)
+    //console.log(list)
+    setRandomList(list)
     const tree = new BinarySearchTree()
     genRef.current  = tree.insertMany(list)
 
     setRandomList(list)
+    nextStep()
   }
 
   function nextStep() {
@@ -43,8 +45,8 @@ export default function BinaryTreeVisualizer() {
     const d3Data = toD3Tree(data?.rootTreeNode??null) 
     if (!d3Data) return;
 
-    const width = 600;
-    const height = 400;
+    const width = 300;
+    const height = 300;
 
     const svg = d3
       .select(svgRef.current)
@@ -79,7 +81,6 @@ export default function BinaryTreeVisualizer() {
       .attr("cy", (d) => d.y! + 50)
       .attr("r", 20)
       .attr("fill", (d)=>{
-        console.log('test',d.data?.name,data)
         return d?.data?.name == String(data?.currentNode?.value) ? "orange":"lightblue"
       })
       .attr("stroke", "black");
@@ -103,6 +104,7 @@ export default function BinaryTreeVisualizer() {
       <Button variant="outlined" onClick={() => generateRandomList()}>
         Generate Random List
       </Button>
+      <p style={{paddingTop:"5px"}}>{randomList.length?randomList.join():''}</p>
 
       <p style={{ marginTop: "10px" }}>
         {data?.description ?? "Click next to start"}
